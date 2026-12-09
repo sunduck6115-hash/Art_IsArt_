@@ -601,7 +601,7 @@
 
     <!-- 2. 상단 중앙: 상태바 + 지도 도구 -->
     <div id="top-command-dock" class="fixed top-2 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 max-w-[96vw] pointer-events-none">
-        <div id="top-dock-drag-handle" class="dragscroll tactical-glass pointer-events-auto px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] overflow-x-auto max-w-[95vw]">
+        <div id="top-dock-drag-handle" class="tactical-glass pointer-events-auto px-2.5 py-1 rounded-2xl flex flex-wrap justify-center items-center gap-1.5 text-[11px] max-w-[95vw]">
             <span class="flex items-center gap-1 font-bold text-emerald-400 shrink-0">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>포대
             </span>
@@ -618,7 +618,7 @@
 
         <button id="btn-toggle-map-tools" type="button" aria-expanded="true" class="tactical-glass pointer-events-auto px-2 py-1 rounded-lg text-[10px] font-bold self-center">도구 접기 ▼</button>
         <div id="map-tools-content" class="flex flex-col items-center gap-1.5 pointer-events-none">
-        <div class="dragscroll tactical-glass pointer-events-auto p-1 rounded-xl flex items-center gap-1 shadow-xl overflow-x-auto max-w-[94vw]">
+        <div class="tactical-glass pointer-events-auto p-1 rounded-xl flex flex-wrap justify-center items-center gap-1 shadow-xl max-w-[94vw]">
             <span class="mode-group-label">모드</span>
             <div class="mode-group" role="radiogroup" aria-label="지도 입력 모드">
                 <button id="mode-pan" onclick="setMapMode('pan')" role="radio" aria-checked="true" title="지도를 끌어 이동하고 작도 도구를 조작합니다 (PIN과 번갈아 쓰는 모드)"
@@ -697,7 +697,6 @@
             </div>
         </div>
         </div><!-- /#map-tools-content -->
-        <div class="resize-grip pointer-events-auto" data-resize-grip title="너비 조절"></div>
     </div>
 
     <!-- 3. 좌측 상단: 표적 첩보 + 교전 기록 -->
@@ -4597,38 +4596,45 @@
             return rect;
         }
 
+        // 터치/마우스 공용 좌표 추출 (지도 팬/줌과 같은 방식 — 모바일에서 안정적).
+        function evPoint(e) {
+            const t = (e.touches && e.touches[0]) ? e.touches[0]
+                    : (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : e;
+            return { x: t.clientX, y: t.clientY };
+        }
+
         // 1) 패널 이동 — 제목줄 드래그. 상·하·좌·우 자유. (통신/계산기)
         (function enableMove() {
             let a = null, suppress = false;
-            document.querySelectorAll('[data-drag-handle]').forEach(handle => {
-                handle.addEventListener('pointerdown', (e) => {
-                    if (e.button !== undefined && e.button !== 0) return;
-                    const panel = handle.closest('#hud-intel, #hud-calc');
-                    if (!panel) return;   // 상단 중앙 독은 이동 대신 스크롤을 쓴다
-                    const rect = panel.getBoundingClientRect();
-                    a = { handle, panel, sx: e.clientX, sy: e.clientY, left: rect.left, top: rect.top, w: rect.width, moved: false };
-                    try { handle.setPointerCapture?.(e.pointerId); } catch (err) {}
-                });
-            });
-            document.addEventListener('pointermove', (e) => {
+            function down(handle, e) {
+                if (e.type === 'mousedown' && e.button !== 0) return;
+                const panel = handle.closest('#hud-intel, #hud-calc');
+                if (!panel) return;
+                const pt = evPoint(e); const rect = panel.getBoundingClientRect();
+                a = { panel, sx: pt.x, sy: pt.y, left: rect.left, top: rect.top, w: rect.width, moved: false };
+            }
+            function move(e) {
                 if (!a) return;
-                const dx = e.clientX - a.sx, dy = e.clientY - a.sy;
+                const pt = evPoint(e);
+                const dx = pt.x - a.sx, dy = pt.y - a.sy;
                 if (!a.moved && Math.hypot(dx, dy) < 5) return;
                 a.moved = true; suppress = true;
+                if (e.cancelable) e.preventDefault();   // 스크롤로 새지 않게
                 const p = a.panel;
                 p.style.right = 'auto'; p.style.bottom = 'auto'; p.style.transform = 'none'; p.style.transition = 'none';
-                // 최소 64px 는 화면에 남겨 되찾을 수 있게 하되, 상하좌우 어디로든 보낼 수 있다.
                 p.style.left = _clamp(a.left + dx, 64 - a.w, innerWidth - 64) + 'px';
                 p.style.top = _clamp(a.top + dy, 2, innerHeight - 40) + 'px';
+            }
+            function up() { if (!a) return; const m = a.moved; a = null; if (m) setTimeout(() => { suppress = false; }, 80); else suppress = false; }
+            document.querySelectorAll('[data-drag-handle]').forEach(h => {
+                h.addEventListener('mousedown', (e) => down(h, e));
+                h.addEventListener('touchstart', (e) => down(h, e), { passive: false });
             });
-            const end = (e) => {
-                if (!a) return;
-                if (e && e.pointerId !== undefined) { try { a.handle.releasePointerCapture?.(e.pointerId); } catch (err) {} }
-                const moved = a.moved; a = null;
-                if (moved) setTimeout(() => { suppress = false; }, 80); else suppress = false;
-            };
-            document.addEventListener('pointerup', end);
-            document.addEventListener('pointercancel', end);
+            window.addEventListener('mousemove', move);
+            window.addEventListener('touchmove', move, { passive: false });
+            window.addEventListener('mouseup', up);
+            window.addEventListener('touchend', up);
+            window.addEventListener('touchcancel', up);
             // 제목줄 탭 = 접기/펴기 (드래그로 끝났으면 무시)
             document.addEventListener('click', (e) => {
                 const h = e.target.closest('[data-panel-toggle]');
@@ -4638,39 +4644,33 @@
             }, true);
         })();
 
-        // 2) 패널 크기 조절 — 우하단 손잡이. 통신/계산기(가로+세로), 상단 중앙 독(가로).
-        //    현재 위치에 고정한 뒤 그 지점에서 화면 끝까지 키울 수 있다(손잡이가 화면 안에 남도록).
+        // 2) 패널 크기 조절 — 우하단 손잡이 (통신/계산기). 현재 위치에서 화면 끝까지,
+        //    넘치면 패널을 왼쪽/위로 밀어 항상 화면 안에 보이게 한다(= 우측 계산기는 왼쪽으로 커진다).
         (function enableResize() {
             let a = null;
-            document.querySelectorAll('[data-resize-grip]').forEach(grip => {
-                grip.addEventListener('pointerdown', (e) => {
-                    if (e.button !== undefined && e.button !== 0) return;
-                    const panel = grip.closest('#hud-intel, #hud-calc, #top-command-dock');
-                    if (!panel) return;
-                    e.preventDefault(); e.stopPropagation();
-                    // 모바일에서 접힌 채 시작한 패널은 크기 조절이 보이도록 먼저 펼친다.
-                    const tgl = panel.querySelector('[data-panel-toggle]');
-                    if (tgl && typeof panelOpen !== 'undefined' && panelOpen[tgl.dataset.panelToggle] === false) {
-                        togglePanel(tgl.dataset.panelToggle, true);
-                    }
-                    const rect = pinPanel(panel);
-                    panel.style.maxWidth = 'none';
-                    // 상단 중앙 독은 내부 가로 스크롤 줄을 독 너비에 맞춰 늘려 더 많은 정보가 보이게 한다.
-                    const rows = panel.id === 'top-command-dock' ? panel.querySelectorAll('.dragscroll') : [];
-                    rows.forEach(rw => { rw.style.maxWidth = 'none'; rw.style.width = '100%'; });
-                    const body = panel.querySelector('.hud-card-body');
-                    const bodyH = body ? body.getBoundingClientRect().height : 0;
-                    const chrome = rect.height - bodyH;   // 헤더 등 본문 외 높이
-                    a = { grip, panel, body, sx: e.clientX, sy: e.clientY, w: rect.width, bodyH, chrome,
-                          left: rect.left, top: rect.top };
-                    try { grip.setPointerCapture?.(e.pointerId); } catch (err) {}
-                });
-            });
-            document.addEventListener('pointermove', (e) => {
+            function down(grip, e) {
+                if (e.type === 'mousedown' && e.button !== 0) return;
+                const panel = grip.closest('#hud-intel, #hud-calc');
+                if (!panel) return;
+                if (e.cancelable) e.preventDefault();
+                e.stopPropagation();
+                const tgl = panel.querySelector('[data-panel-toggle]');
+                if (tgl && typeof panelOpen !== 'undefined' && panelOpen[tgl.dataset.panelToggle] === false) {
+                    togglePanel(tgl.dataset.panelToggle, true);   // 접혀 있으면 먼저 펼친다
+                }
+                const rect = pinPanel(panel);
+                panel.style.maxWidth = 'none';
+                const body = panel.querySelector('.hud-card-body');
+                const bodyH = body ? body.getBoundingClientRect().height : 0;
+                const pt = evPoint(e);
+                a = { panel, body, sx: pt.x, sy: pt.y, w: rect.width, bodyH, chrome: rect.height - bodyH,
+                      left: rect.left, top: rect.top };
+            }
+            function move(e) {
                 if (!a) return;
-                const dx = e.clientX - a.sx, dy = e.clientY - a.sy;
-                // 너비: 화면의 거의 전체까지 허용. 화면 밖으로 넘치면 패널을 왼쪽으로 밀어
-                // 항상 화면 안에 보이게 한다(= 우측 계산기는 사실상 왼쪽으로 커진다).
+                if (e.cancelable) e.preventDefault();
+                const pt = evPoint(e);
+                const dx = pt.x - a.sx, dy = pt.y - a.sy;
                 const w = _clamp(a.w + dx, 150, innerWidth - 8);
                 let left = a.left;
                 if (left + w > innerWidth - 4) left = Math.max(2, innerWidth - 4 - w);
@@ -4684,37 +4684,17 @@
                     a.body.style.maxHeight = h + 'px';
                     a.body.style.height = h + 'px';
                 }
+            }
+            const up = () => { a = null; };
+            document.querySelectorAll('[data-resize-grip]').forEach(grip => {
+                grip.addEventListener('mousedown', (e) => down(grip, e));
+                grip.addEventListener('touchstart', (e) => down(grip, e), { passive: false });
             });
-            const end = (e) => {
-                if (!a) return;
-                if (e && e.pointerId !== undefined) { try { a.grip.releasePointerCapture?.(e.pointerId); } catch (err) {} }
-                a = null;
-            };
-            document.addEventListener('pointerup', end);
-            document.addEventListener('pointercancel', end);
-        })();
-
-        // 3) 가로 스크롤 영역에서 버튼 아닌 곳을 드래그하면 좌우로 밀어 넘긴다(상단 중앙 독).
-        (function enableDragScroll() {
-            let a = null;
-            const interactive = 'button,input,select,a,[role=radio],[data-resize-grip],[data-panel-toggle]';
-            document.querySelectorAll('.dragscroll').forEach(el => {
-                el.addEventListener('pointerdown', (e) => {
-                    if (e.target.closest(interactive)) return;   // 버튼/입력은 탭 우선
-                    a = { el, sx: e.clientX, sl: el.scrollLeft, moved: false };
-                });
-            });
-            document.addEventListener('pointermove', (e) => {
-                if (!a) return;
-                const dx = e.clientX - a.sx;
-                if (!a.moved && Math.abs(dx) < 4) return;
-                a.moved = true;
-                a.el.scrollLeft = a.sl - dx;
-                if (e.cancelable) e.preventDefault();
-            });
-            const end = () => { a = null; };
-            document.addEventListener('pointerup', end);
-            document.addEventListener('pointercancel', end);
+            window.addEventListener('mousemove', move);
+            window.addEventListener('touchmove', move, { passive: false });
+            window.addEventListener('mouseup', up);
+            window.addEventListener('touchend', up);
+            window.addEventListener('touchcancel', up);
         })();
 
         /* ==========================================================
