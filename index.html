@@ -596,8 +596,8 @@
     </div>
 
     <!-- 2. 상단 중앙: 상태바 + 지도 도구 -->
-    <div id="top-command-dock" class="fixed top-2 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 max-w-[96vw] pointer-events-none">
-        <div id="top-dock-drag-handle" data-drag-handle class="tactical-glass pointer-events-auto px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] overflow-x-auto max-w-[95vw]">
+    <div id="top-command-dock" class="fixed top-2 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 max-w-[96vw] pointer-events-none">
+        <div id="top-dock-drag-handle" class="dragscroll tactical-glass pointer-events-auto px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] overflow-x-auto max-w-[95vw]">
             <span class="flex items-center gap-1 font-bold text-emerald-400 shrink-0">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>포대
             </span>
@@ -614,8 +614,8 @@
 
         <button id="btn-toggle-map-tools" type="button" aria-expanded="true" class="tactical-glass pointer-events-auto px-2 py-1 rounded-lg text-[10px] font-bold self-center">도구 접기 ▼</button>
         <div id="map-tools-content" class="flex flex-col items-center gap-1.5 pointer-events-none">
-        <div class="tactical-glass pointer-events-auto p-1 rounded-xl flex items-center gap-1 shadow-xl overflow-x-auto max-w-[94vw]">
-            <span class="mode-group-label">MODE</span>
+        <div class="dragscroll tactical-glass pointer-events-auto p-1 rounded-xl flex items-center gap-1 shadow-xl overflow-x-auto max-w-[94vw]">
+            <span class="mode-group-label">모드</span>
             <div class="mode-group" role="radiogroup" aria-label="지도 입력 모드">
                 <button id="mode-pan" onclick="setMapMode('pan')" role="radio" aria-checked="true" title="지도를 끌어 이동하고 작도 도구를 조작합니다 (PIN과 번갈아 쓰는 모드)"
                     class="map-mode-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/35 text-emerald-200 border border-emerald-400/70 flex items-center gap-1 shrink-0">
@@ -623,18 +623,18 @@
                 </button>
                 <button id="mode-pin" onclick="setMapMode('pin')" role="radio" aria-checked="false" title="터치한 지점에 핀을 찍습니다 (이동/확대와 번갈아 쓰는 모드)"
                     class="map-mode-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 text-slate-300 border border-transparent flex items-center gap-1 shrink-0">
-                    <span> PIN</span>
+                    <span> 핀</span>
                 </button>
             </div>
             <span class="tool-bar-divider"></span>
             <button id="tool-ruler" onclick="toggleTool('ruler')" class="tool-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 text-slate-300 border border-transparent flex items-center gap-1 shrink-0">
-                <span> RULER</span>
+                <span> 자</span>
             </button>
             <button id="tool-protractor0" onclick="toggleTool('protractor0')" class="tool-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 text-slate-300 border border-transparent flex items-center gap-1 shrink-0">
-                <span> PROT-1</span>
+                <span> 각도기-1</span>
             </button>
             <button id="tool-protractor1" onclick="toggleTool('protractor1')" class="tool-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 text-slate-300 border border-transparent flex items-center gap-1 shrink-0">
-                <span> PROT-2</span>
+                <span> 각도기-2</span>
             </button>
             <span class="tool-bar-divider"></span>
             <button onclick="resetViewAndTools()" class="min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-bold bg-red-950/70 text-red-300 border border-red-700/50 shrink-0" title="화면 정렬 및 핀 초기화">초기화</button>
@@ -647,7 +647,7 @@
         </div>
 
         <div class="flex flex-col items-center gap-1 pointer-events-none">
-            <div id="prot-ctl-0" class="tool-ctl-row hidden pointer-events-auto bg-black/85 px-1.5 py-0.5 rounded-lg border border-amber-500/60 flex items-center gap-1">
+            <div id="prot-ctl-0" class="tool-ctl-row hidden pointer-events-auto bg-black/85 px-1.5 py-0.5 rounded-lg border border-amber-500/60 flex flex-wrap justify-center items-center gap-1 max-w-[96vw]">
                 <span class="text-[10px] mono font-bold text-amber-300 shrink-0">P1</span>
                 <span class="tool-ctl-label">X</span>
                 <input id="prot-x-0" class="coord-input" type="number" inputmode="numeric" min="0" max="10000" step="1" value="5000" aria-label="각도기 1 X좌표">
@@ -663,7 +663,7 @@
                 <button onclick="snapProtractor(0, 'op2')" class="tool-ctl-btn rounded">OP2</button>
                 <button onclick="snapProtractor(0, 'battery')" class="tool-ctl-btn rounded">포대</button>
             </div>
-            <div id="prot-ctl-1" class="tool-ctl-row hidden pointer-events-auto bg-black/85 px-1.5 py-0.5 rounded-lg border border-amber-500/60 flex items-center gap-1">
+            <div id="prot-ctl-1" class="tool-ctl-row hidden pointer-events-auto bg-black/85 px-1.5 py-0.5 rounded-lg border border-amber-500/60 flex flex-wrap justify-center items-center gap-1 max-w-[96vw]">
                 <span class="text-[10px] mono font-bold text-amber-300 shrink-0">P2</span>
                 <span class="tool-ctl-label">X</span>
                 <input id="prot-x-1" class="coord-input" type="number" inputmode="numeric" min="0" max="10000" step="1" value="5000" aria-label="각도기 2 X좌표">
@@ -679,7 +679,7 @@
                 <button onclick="snapProtractor(1, 'op2')" class="tool-ctl-btn rounded">OP2</button>
                 <button onclick="snapProtractor(1, 'battery')" class="tool-ctl-btn rounded">포대</button>
             </div>
-            <div id="ruler-ctl" class="tool-ctl-row hidden pointer-events-auto bg-black/85 px-1.5 py-0.5 rounded-lg border border-amber-500/60 flex items-center gap-1">
+            <div id="ruler-ctl" class="tool-ctl-row hidden pointer-events-auto bg-black/85 px-1.5 py-0.5 rounded-lg border border-amber-500/60 flex flex-wrap justify-center items-center gap-1 max-w-[96vw]">
                 <span class="text-[10px] mono font-bold text-amber-300 shrink-0">자</span>
                 <span class="tool-ctl-label">시작</span>
                 <input id="ruler-x1" class="coord-input" type="number" inputmode="numeric" min="0" max="10000" step="1" value="5000" aria-label="자 시작 X좌표">
@@ -693,6 +693,7 @@
             </div>
         </div>
         </div><!-- /#map-tools-content -->
+        <div class="resize-grip pointer-events-auto" data-resize-grip title="너비 조절"></div>
     </div>
 
     <!-- 3. 좌측 상단: 표적 첩보 + 교전 기록 -->
@@ -3037,7 +3038,15 @@
             state.move = null;
             state.repositionArming = false;
             state.reload = null;
+            // 매 미션마다 작도 도구를 초기화한다 (꺼내 둔 자·각도기·핀이 다음 미션으로 넘어오지 않게).
             state.tools.pins = [];
+            state.tools.ruler.active = false;
+            state.tools.protractors.forEach(prot => {
+                prot.active = false;
+                prot.x = state.battery.x; prot.y = state.battery.y; prot.rotationMil = 0;
+            });
+            state.tools.focusedProtractor = 0;
+            state.mapMode = 'pan';
             // 특수보급: 포인트/재고는 유지, 1회성 상태만 초기화.
             state.supply.spotArmed = false;
             state.supply.aim = null;
@@ -3055,7 +3064,8 @@
             renderAmmoPanel();
             renderGunDock();
             renderSupplyPanel();
-            syncToolControls();
+            applyToolButtonStyles();   // 도구 버튼 on/off 겉모습을 초기화 상태로
+            syncToolControls();        // 좌표 입력줄(도구 패널) 숨김/표시 동기화
         }
 
         function nextRound() {
@@ -4569,30 +4579,91 @@
             });
         })();
 
-        // 창처럼 패널 크기 조절 (우하단 손잡이 드래그).
-        (function enableResizablePanels() {
-            let a = null;
-            const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-            document.querySelectorAll('[data-resize-grip]').forEach(grip => {
-                grip.addEventListener('pointerdown', (e) => {
+        const _clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+        // 패널을 현재 화면 위치에 고정한다(가운데 정렬/우측·하단 고정 해제). 이동·크기조절의 기준점.
+        function pinPanel(panel) {
+            const rect = panel.getBoundingClientRect();
+            panel.style.left = rect.left + 'px';
+            panel.style.top = rect.top + 'px';
+            panel.style.right = 'auto';
+            panel.style.bottom = 'auto';
+            panel.style.transform = 'none';
+            panel.style.transition = 'none';
+            return rect;
+        }
+
+        // 1) 패널 이동 — 제목줄 드래그. 상·하·좌·우 자유. (통신/계산기)
+        (function enableMove() {
+            let a = null, suppress = false;
+            document.querySelectorAll('[data-drag-handle]').forEach(handle => {
+                handle.addEventListener('pointerdown', (e) => {
                     if (e.button !== undefined && e.button !== 0) return;
-                    const panel = grip.closest('#hud-intel, #hud-calc');
-                    if (!panel) return;
-                    e.preventDefault(); e.stopPropagation();
-                    const body = panel.querySelector('.hud-card-body');
+                    const panel = handle.closest('#hud-intel, #hud-calc');
+                    if (!panel) return;   // 상단 중앙 독은 이동 대신 스크롤을 쓴다
                     const rect = panel.getBoundingClientRect();
-                    const bodyH = body ? body.getBoundingClientRect().height : 0;
-                    a = { grip, panel, body, startX: e.clientX, startY: e.clientY, w: rect.width, bodyH };
-                    panel.style.maxWidth = 'none';   // Tailwind max-w 제한 해제
-                    grip.setPointerCapture?.(e.pointerId);
+                    a = { handle, panel, sx: e.clientX, sy: e.clientY, left: rect.left, top: rect.top, w: rect.width, moved: false };
+                    try { handle.setPointerCapture?.(e.pointerId); } catch (err) {}
                 });
             });
             document.addEventListener('pointermove', (e) => {
                 if (!a) return;
-                const dx = e.clientX - a.startX, dy = e.clientY - a.startY;
-                a.panel.style.width = clamp(a.w + dx, 160, innerWidth * 0.96) + 'px';
+                const dx = e.clientX - a.sx, dy = e.clientY - a.sy;
+                if (!a.moved && Math.hypot(dx, dy) < 5) return;
+                a.moved = true; suppress = true;
+                const p = a.panel;
+                p.style.right = 'auto'; p.style.bottom = 'auto'; p.style.transform = 'none'; p.style.transition = 'none';
+                // 최소 64px 는 화면에 남겨 되찾을 수 있게 하되, 상하좌우 어디로든 보낼 수 있다.
+                p.style.left = _clamp(a.left + dx, 64 - a.w, innerWidth - 64) + 'px';
+                p.style.top = _clamp(a.top + dy, 2, innerHeight - 40) + 'px';
+            });
+            const end = (e) => {
+                if (!a) return;
+                if (e && e.pointerId !== undefined) { try { a.handle.releasePointerCapture?.(e.pointerId); } catch (err) {} }
+                const moved = a.moved; a = null;
+                if (moved) setTimeout(() => { suppress = false; }, 80); else suppress = false;
+            };
+            document.addEventListener('pointerup', end);
+            document.addEventListener('pointercancel', end);
+            // 제목줄 탭 = 접기/펴기 (드래그로 끝났으면 무시)
+            document.addEventListener('click', (e) => {
+                const h = e.target.closest('[data-panel-toggle]');
+                if (!h) return;
+                if (suppress) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+                togglePanel(h.dataset.panelToggle);
+            }, true);
+        })();
+
+        // 2) 패널 크기 조절 — 우하단 손잡이. 통신/계산기(가로+세로), 상단 중앙 독(가로).
+        //    현재 위치에 고정한 뒤 그 지점에서 화면 끝까지 키울 수 있다(손잡이가 화면 안에 남도록).
+        (function enableResize() {
+            let a = null;
+            document.querySelectorAll('[data-resize-grip]').forEach(grip => {
+                grip.addEventListener('pointerdown', (e) => {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    const panel = grip.closest('#hud-intel, #hud-calc, #top-command-dock');
+                    if (!panel) return;
+                    e.preventDefault(); e.stopPropagation();
+                    const rect = pinPanel(panel);
+                    panel.style.maxWidth = 'none';
+                    // 상단 중앙 독은 내부 가로 스크롤 줄을 독 너비에 맞춰 늘려 더 많은 정보가 보이게 한다.
+                    const rows = panel.id === 'top-command-dock' ? panel.querySelectorAll('.dragscroll') : [];
+                    rows.forEach(rw => { rw.style.maxWidth = 'none'; rw.style.width = '100%'; });
+                    const body = panel.querySelector('.hud-card-body');
+                    const bodyH = body ? body.getBoundingClientRect().height : 0;
+                    a = { grip, panel, body, sx: e.clientX, sy: e.clientY, w: rect.width, bodyH,
+                          left: rect.left, top: rect.top };
+                    try { grip.setPointerCapture?.(e.pointerId); } catch (err) {}
+                });
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (!a) return;
+                const dx = e.clientX - a.sx, dy = e.clientY - a.sy;
+                const maxW = Math.max(200, innerWidth - a.left - 6);
+                a.panel.style.width = _clamp(a.w + dx, 150, maxW) + 'px';
                 if (a.body) {
-                    const h = clamp(a.bodyH + dy, 54, innerHeight * 0.92);
+                    const maxH = Math.max(60, innerHeight - a.top - 46);
+                    const h = _clamp(a.bodyH + dy, 44, maxH);
                     a.body.style.maxHeight = h + 'px';
                     a.body.style.height = h + 'px';
                 }
@@ -4606,64 +4677,27 @@
             document.addEventListener('pointercancel', end);
         })();
 
-        // Draggable terminal panels: mouse + touch via Pointer Events.
-        (function enableDraggablePanels() {
-            let active = null;
-            let suppressHeaderClick = false;
-            const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-            document.querySelectorAll('[data-drag-handle]').forEach(handle => {
-                handle.addEventListener('pointerdown', (e) => {
-                    if (e.button !== undefined && e.button !== 0) return;
-                    const panel = handle.closest('#hud-intel, #hud-calc, #top-command-dock');
-                    if (!panel) return;
-                    const rect = panel.getBoundingClientRect();
-                    active = { handle, panel, startX: e.clientX, startY: e.clientY,
-                               left: rect.left, top: rect.top, moved: false };
-                    handle.setPointerCapture?.(e.pointerId);
+        // 3) 가로 스크롤 영역에서 버튼 아닌 곳을 드래그하면 좌우로 밀어 넘긴다(상단 중앙 독).
+        (function enableDragScroll() {
+            let a = null;
+            const interactive = 'button,input,select,a,[role=radio],[data-resize-grip],[data-panel-toggle]';
+            document.querySelectorAll('.dragscroll').forEach(el => {
+                el.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest(interactive)) return;   // 버튼/입력은 탭 우선
+                    a = { el, sx: e.clientX, sl: el.scrollLeft, moved: false };
                 });
             });
             document.addEventListener('pointermove', (e) => {
-                if (!active) return;
-                const dx = e.clientX - active.startX, dy = e.clientY - active.startY;
-                if (!active.moved && Math.hypot(dx, dy) < 5) return;
-                active.moved = true;
-                const p = active.panel;
-                const rect = p.getBoundingClientRect();
-                const left = clamp(active.left + dx, 0, Math.max(0, innerWidth - rect.width));
-                const top = clamp(active.top + dy, 0, Math.max(0, innerHeight - Math.min(rect.height, 48)));
-                p.style.left = left + 'px';
-                p.style.top = top + 'px';
-                p.style.right = 'auto';
-                p.style.bottom = 'auto';
-                p.style.transform = 'none';
-                p.style.transition = 'none';
-                suppressHeaderClick = true;
+                if (!a) return;
+                const dx = e.clientX - a.sx;
+                if (!a.moved && Math.abs(dx) < 4) return;
+                a.moved = true;
+                a.el.scrollLeft = a.sl - dx;
+                if (e.cancelable) e.preventDefault();
             });
-            const endDrag = (e) => {
-                if (!active) return;
-                const wasMoved = active.moved;
-                const panel = active.panel;
-                const handle = active.handle;
-                // 포인터 캡처를 해제하지 않으면 이후 같은 핸들의 입력이 가로채질 수 있다.
-                if (e && e.pointerId !== undefined) {
-                    try { handle.releasePointerCapture?.(e.pointerId); } catch (err) { /* 이미 해제됨 */ }
-                }
-                active = null;
-                if (wasMoved) {
-                    panel.style.transition = '';
-                    setTimeout(() => { suppressHeaderClick = false; }, 80);
-                } else {
-                    suppressHeaderClick = false;
-                }
-            };
-            document.addEventListener('pointerup', endDrag);
-            document.addEventListener('pointercancel', endDrag);
-            document.addEventListener('click', (e) => {
-                const h = e.target.closest('[data-panel-toggle]');
-                if (!h) return;
-                if (suppressHeaderClick) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-                togglePanel(h.dataset.panelToggle);
-            }, true);
+            const end = () => { a = null; };
+            document.addEventListener('pointerup', end);
+            document.addEventListener('pointercancel', end);
         })();
 
         /* ==========================================================
